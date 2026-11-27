@@ -10,10 +10,16 @@ jobs:
       - name: Checkout manifest repo
         uses: actions/checkout@v4
 
-      - name: Free disk space
-        run: |
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost
-          df -h
+      - name: Free disk space - MAX
+        uses: easimon/maximize-build-space@master
+        with:
+          root-reserve-mb: 5120
+          swap-size-mb: 1024
+          remove-dotnet: 'true'
+          remove-android: 'true'
+          remove-haskell: 'true'
+          remove-codeql: 'true'
+          remove-docker-images: 'true'
 
       - name: Install repo + deps
         run: |
@@ -23,6 +29,7 @@ jobs:
           curl https://storage.googleapis.com/git-repo-downloads/repo > ~/bin/repo
           chmod a+x ~/bin/repo
           echo "$HOME/bin" >> $GITHUB_PATH
+          df -h
 
       - name: Init Halium
         run: |
@@ -43,10 +50,10 @@ jobs:
           INNER_EOF
           cat .repo/local_manifests/f62.xml
 
-      - name: Sync
+      - name: Sync - shallow
         run: |
           cd ~/halium
-          repo sync -c -j4 --force-sync --no-clone-bundle --no-tags
+          repo sync -c -j4 --force-sync --no-clone-bundle --no-tags --optimized-fetch --prune --depth=1
 
       - name: Build
         run: |
