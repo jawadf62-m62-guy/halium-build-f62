@@ -1,0 +1,53 @@
+name: Build Halium f62
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout manifest repo
+        uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost
+          df -h
+
+      - name: Install repo + deps
+        run: |
+          sudo apt update
+          sudo apt install -y git repo python3 curl bc bison build-essential flex g++-multilib gcc-multilib gnupg gperf imagemagick lib32ncurses5-dev lib32readline-dev lib32z1-dev liblz4-tool libncurses5 libncurses5-dev libsdl1.2-dev libssl-dev libxml2 libxml2-utils lzop pngcrush rsync schedtool squashfs-tools xsltproc zip zlib1g-dev
+          mkdir -p ~/bin
+          curl https://storage.googleapis.com/git-repo-downloads/repo > ~/bin/repo
+          chmod a+x ~/bin/repo
+          echo "$HOME/bin" >> $GITHUB_PATH
+
+      - name: Init Halium
+        run: |
+          mkdir -p ~/halium
+          cd ~/halium
+          repo init -u https://github.com/Halium/android -b halium-14.0 --depth=1
+          mkdir -p .repo/local_manifests
+          cp $GITHUB_WORKSPACE/f62.xml .repo/local_manifests/f62.xml
+          cat .repo/local_manifests/f62.xml
+
+      - name: Sync
+        run: |
+          cd ~/halium
+          repo sync -c -j4 --force-sync --no-clone-bundle --no-tags
+
+      - name: Build
+        run: |
+          cd ~/halium
+          source build/envsetup.sh
+          lunch halium_f62-userdebug
+          mka halium -j4
+
+      - name: Upload out
+        uses: actions/upload-artifact@v4
+        with:
+          name: halium-f62-out
+          path: ~/halium/out/target/product/f62/*.zip
+          if-no-files-found: warn
