@@ -30,8 +30,17 @@ jobs:
           cd ~/halium
           repo init -u https://github.com/Halium/android -b halium-14.0 --depth=1
           mkdir -p .repo/local_manifests
-          cp $GITHUB_WORKSPACE/f62.xml .repo/local_manifests/f62.xml
-          sed -i 's/name="github"/name="f62remote"/g; s/remote="github"/remote="f62remote"/g' .repo/local_manifests/f62.xml
+          cat > .repo/local_manifests/f62.xml <<'INNER_EOF'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <manifest>
+            <remote name="f62remote" fetch="https://github.com/jawadf62-m62-guy/" />
+            <project name="android_device_samsung_f62" path="device/samsung/f62" remote="f62remote" revision="lineage-21" />
+            <project name="android_device_samsung_exynos9820-common" path="device/samsung/exynos9820-common" remote="f62remote" revision="lineage-21" />
+            <project name="android_kernel_samsung_exynos9820" path="kernel/samsung/exynos9820" remote="f62remote" revision="lineage-21" />
+            <project name="android_vendor_samsung_f62" path="vendor/samsung/f62" remote="f62remote" revision="lineage-21" />
+            <project name="android_vendor_samsung_exynos9820-common" path="vendor/samsung/exynos9820-common" remote="f62remote" revision="lineage-21" />
+          </manifest>
+          INNER_EOF
           cat .repo/local_manifests/f62.xml
 
       - name: Sync
