@@ -31,6 +31,7 @@ jobs:
           repo init -u https://github.com/Halium/android -b halium-14.0 --depth=1
           mkdir -p .repo/local_manifests
           cp $GITHUB_WORKSPACE/f62.xml .repo/local_manifests/f62.xml
+          sed -i 's/name="github"/name="f62remote"/g; s/remote="github"/remote="f62remote"/g' .repo/local_manifests/f62.xml
           cat .repo/local_manifests/f62.xml
 
       - name: Sync
