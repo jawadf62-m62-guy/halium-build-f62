@@ -25,9 +25,8 @@ jobs:
       - name: Build kernel and halium-boot.img
         run: |
           chmod +x build.sh
-          mkdir -p overlay workdir/overlay out/overlay
-          touch overlay/.keep workdir/overlay/.keep out/overlay/.keep
-           find . -maxdepth 4 -type f -name "*.sh" -exec sed -i "s#cp -av 'overlay/\*'.*#& || true#g" {} +
+          grep -rn "overlay/\*" . 2>/dev/null || true
+          find . -type f -exec sed -i "s#cp -av 'overlay/\*'#true #g" {} + 2>/dev/null || true
           ./build.sh -b workdir
 
       - name: Upload compiled artifacts
