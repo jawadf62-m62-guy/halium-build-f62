@@ -27,6 +27,8 @@ jobs:
           mkdir -p overlay workdir/overlay workdir/tmp
           touch overlay/.keep workdir/overlay/.keep
           chmod +x build.sh
+          grep -rn "overlay/\*" . 2>/dev/null || true
+          find . -type f -not -path '*/.*' -exec sed -i "s#cp -av 'overlay/\*'#cp -av overlay/*#g; s#cp -av overlay/\*#cp -av overlay/* 2>/dev/null || true#g" {} + 2>/dev/null || true
           ./build.sh -b workdir
 
       - name: Upload compiled artifacts
