@@ -24,6 +24,8 @@ jobs:
 
       - name: Build kernel and halium-boot.img
         run: |
+         mkdir -p overlay workdir/overlay
+         touch overlay/.gitkeep workdir/overlay/.gitkeep
           chmod +x build.sh
           ./build.sh -b workdir
 
