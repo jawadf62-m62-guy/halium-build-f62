@@ -1,73 +1,37 @@
-name: Build Halium f62
+name: Build Ubuntu Touch Kernel & Boot Image
 
 on:
+  push:
+    branches: [ main, master ]
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-22.04
     steps:
-      - name: Checkout manifest repo
+      - name: Checkout halium-build-f62
         uses: actions/checkout@v4
 
-      - name: Free disk space
-        uses: jlumbroso/free-disk-space@main
-        with:
-          tool-cache: true
-          android: true
-          dotnet: true
-          haskell: true
-          large-packages: true
-          docker-images: true
-          swap-storage: true
-
-      - name: Check space
-        run: df -h
-
-      - name: Install repo + deps - minimal
+      - name: Install build dependencies
         run: |
-          sudo apt update
-          sudo apt install -y --no-install-recommends git repo python3 curl bc bison build-essential flex g++-multilib gcc-multilib gnupg gperf imagemagick lib32ncurses5-dev lib32readline-dev lib32z1-dev liblz4-tool libncurses5 libncurses5-dev libsdl1.2-dev libssl-dev libxml2 libxml2-utils lzop pngcrush rsync schedtool squashfs-tools xsltproc zip zlib1g-dev
-          mkdir -p ~/bin
-          curl https://storage.googleapis.com/git-repo-downloads/repo > ~/bin/repo
-          chmod a+x ~/bin/repo
-          echo "$HOME/bin" >> $GITHUB_PATH
-          df -h
+          sudo apt-get update
+          sudo apt-get install -y bc bison build-essential ccache cpio curl flex git kmod libelf-dev libssl-dev python3 python3-pip unzip wget xz-utils zip device-tree-compiler abootimg mkbootimg
 
-      - name: Init Halium
+      - name: Clone UBports standalone kernel build scripts
         run: |
-          mkdir -p ~/halium
-          cd ~/halium
-          repo init -u https://github.com/Halium/android -b halium-14.0 --depth=1
-          mkdir -p .repo/local_manifests
-          cat > .repo/local_manifests/f62.xml <<'INNER_EOF'
-          <?xml version="1.0" encoding="UTF-8"?>
-          <manifest>
-            <remote name="f62remote" fetch="https://github.com/jawadf62-m62-guy/" />
-            <project name="android_device_samsung_f62" path="device/samsung/f62" remote="f62remote" revision="lineage-21" />
-            <project name="android_device_samsung_exynos9820-common" path="device/samsung/exynos9820-common" remote="f62remote" revision="lineage-21" />
-            <project name="android_kernel_samsung_exynos9820" path="kernel/samsung/exynos9820" remote="f62remote" revision="lineage-21" />
-            <project name="android_vendor_samsung_f62" path="vendor/samsung/f62" remote="f62remote" revision="lineage-21" />
-            <project name="android_vendor_samsung_exynos9820-common" path="vendor/samsung/exynos9820-common" remote="f62remote" revision="lineage-21" />
-          </manifest>
-          INNER_EOF
-          cat .repo/local_manifests/f62.xml
+          git clone https://gitlab.com/ubports/porting/community-ports/halium-generic-adaptation-build-tools.git build-tools
+          cp -r build-tools/* .
 
-      - name: Sync - shallow
+      - name: Build kernel and halium-boot.img
         run: |
-          cd ~/halium
-          repo sync -c -j4 --force-sync --no-clone-bundle --no-tags --optimized-fetch --prune --depth=1
+          chmod +x build.sh
+          ./build.sh -b workdir
 
-      - name: Build
-        run: |
-          cd ~/halium
-          source build/envsetup.sh
-          lunch halium_f62-userdebug
-          mka halium -j4
-
-      - name: Upload out
+      - name: Upload compiled artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: halium-f62-out
-          path: ~/halium/out/target/product/f62/*.zip
-          if-no-files-found: warn
+          name: ubuntu-touch-f62-artifacts
+          path: |
+            workdir/downloads/boot.img
+            workdir/downloads/*.tar.xz
+            workdir/downloads/*.img
