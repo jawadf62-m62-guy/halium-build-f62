@@ -8,7 +8,7 @@ deviceinfo_kernel_source="https://github.com/jawadf62-m62-guy/android_kernel_sam
 deviceinfo_kernel_source_branch="lineage-21"
 deviceinfo_kernel_defconfig="exynos9820-f62_defconfig"
 deviceinfo_kernel_apply_overlay="false"
-deviceinfo_kernel_use_dtc_ext="true"
+deviceinfo_kernel_use_dtc_ext="false"
 
 # Boot image header & offsets
 deviceinfo_bootimg_header_version="2"
