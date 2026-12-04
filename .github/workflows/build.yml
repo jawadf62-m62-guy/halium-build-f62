@@ -1,35 +1,36 @@
-name: Build Ubuntu Touch Kernel & Boot Image
+name: Build Ubuntu Touch f62
 
 on:
-  push:
-    branches: [ main, master ]
   workflow_dispatch:
+  push:
+    branches: [ main ]
 
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     steps:
-      - name: Checkout halium-build-f62
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y bc bison build-essential ccache cpio curl flex git kmod libelf-dev libssl-dev python3 python3-pip unzip wget xz-utils zip device-tree-compiler abootimg mkbootimg
+          sudo apt-get install -y bc bison build-essential ccache curl flex git kmod libssl-dev lz4 openssl python3 rsync unzip xz-utils zip
 
-      - name: Clone UBports standalone kernel build scripts
+      - name: Clone UBports standalone kernel build tools
         run: |
-          git clone https://gitlab.com/ubports/porting/community-ports/halium-generic-adaptation-build-tools.git build-tools
-          cp -r build-tools/* .
+          git clone --depth=1 https://gitlab.com/ubports/porting/community-ports/halium-generic-adaptation-build-tools.git build-tools
+          cp -rn build-tools/* .
 
-      - name: Build kernel and halium-boot.img
+      - name: Prepare overlay and run build
         run: |
+          mkdir -p overlay workdir/overlay workdir/tmp
+          touch overlay/.keep workdir/overlay/.keep
           chmod +x build.sh
-          grep -rn "overlay/\*" . 2>/dev/null || true
-          find . -type f -exec sed -i "s#cp -av 'overlay/\*'#true #g" {} + 2>/dev/null || true
           ./build.sh -b workdir
 
       - name: Upload compiled artifacts
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ubuntu-touch-f62-artifacts
@@ -37,3 +38,4 @@ jobs:
             workdir/downloads/boot.img
             workdir/downloads/*.tar.xz
             workdir/downloads/*.img
+            out/**
