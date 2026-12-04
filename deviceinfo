@@ -11,7 +11,7 @@ deviceinfo_kernel_apply_overlay="false"
 deviceinfo_kernel_use_dtc_ext="false"
 
 # Boot image header & offsets
-deviceinfo_bootimg_header_version="2"
+deviceinfo_bootimg_header_version="1"
 deviceinfo_bootimg_os_version="12.0.0"
 deviceinfo_bootimg_os_patch_level="2023-01"
 deviceinfo_flash_pagesize="2048"
