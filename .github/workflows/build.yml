@@ -26,7 +26,7 @@ jobs:
         run: |
          mkdir -p overlay workdir
          touch overlay/.gitkeep
-         cp -r overlay workdir/overlay 2>/dev/null || true
+         find . -maxdepth 4 -name "build*.sh" -o -name "*.sh" | xargs grep -l "cp -av 'overlay/\*'" 2>/dev/null | xargs -r sed -i "s|cp -av 'overlay/\*'|cp -av '$GITHUB_WORKSPACE/overlay/.'|g"
           chmod +x build.sh
           ./build.sh -b workdir
 
